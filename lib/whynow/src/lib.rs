@@ -586,12 +586,16 @@ impl EncryptedNewOctaneZipWriter<'_> {
     writer: &'a mut W,
     zip_file_name: &str,
   ) -> EncryptedWriter<'a, W> {
+    // only encrypt the first 0x200 bytes of a file
     if !zip_file_name.to_lowercase().ends_with(".dct") {
       self.create_encrypted_writer_with_disable_position(
         writer,
         Some(0x200 + calculate_file_record_header_size(zip_file_name) as u64),
       )
     } else {
+      // dct files are fully encrypted for some reason
+      // aluigi wrote the total opposite in a comment in his bms script.
+      // Why are you capping? Brother frfr 😐
       self.create_encrypted_writer(writer)
     }
   }
